@@ -5,6 +5,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 | Lượt | Phần | Commit trước khi giao | Chế độ | Tệp agent đổi | Kết quả npm test | Quyết định | Lý do và bằng chứng |
 |---|---|---|---|---|---|---|---|
 | 1 | A | 5a1e452 | Hỏi trước (Manual) | src/filters.js | tests 14, pass 7, fail 7 | Giữ | Diff chỉ sửa thân hàm filterByStatus ở src/filters.js; 3 test phần A qua (pass 7/14); thử ' Done ' ra T3, done: 'false' và 1 là chưa xong, luôn trả mảng mới |
+| 2 | B | 696fb45 | Hỏi trước (Manual) | src/report.js | tests 14, pass 9, fail 5 | Giữ | Diff chỉ sửa thân hàm countOverdueByAssignee ở src/report.js; 2 test phần B qua (pass 9/14); thử TZ=America/New_York lúc 00:30 ngày 08/12 ra { Nam: 2, Linh: 1, 'Chưa giao': 1 }, now không hợp lệ ném đúng lỗi |
 
 ## Yêu cầu đã gửi
 
@@ -12,3 +13,6 @@ Chép nguyên văn từng yêu cầu đã gửi cho agent, mỗi lượt một m
 
 ### Lượt 1
 Chỉ sửa tệp src/filters.js để hoàn thiện hàm filterByStatus(tasks, status). Quy ước: một việc đã xong khi và chỉ khi done === true; mọi giá trị khác (false, không có done, 'false', 1) là chưa xong. status bỏ khoảng trắng hai đầu, không phân biệt hoa thường: 'all' lấy mọi việc, 'active' lấy việc chưa xong, 'done' lấy việc đã xong; giá trị khác (kể cả không truyền, null, số) lấy mọi việc và không báo lỗi. Luôn trả mảng mới giữ nguyên thứ tự, không làm thay đổi mảng hoặc phần tử đầu vào.
+
+### Lượt 2
+Chỉ sửa tệp src/report.js để hoàn thiện hàm countOverdueByAssignee(tasks, now). Trả đối tượng { tên: số_việc_quá_hạn }, chỉ gồm người có ít nhất 1 việc quá hạn (không ai trả {}). Việc quá hạn là việc chưa xong (done !== true) có due (YYYY-MM-DD) nhỏ hơn ngày của now theo giờ máy (dùng getFullYear/getMonth/getDate để đúng mọi múi giờ; đúng ngày hôm nay chưa quá hạn; due null/rỗng/thiếu không tính). Tên người bỏ khoảng trắng hai đầu, nếu rỗng/null/thiếu thì ghi 'Chưa giao'. Nếu now không phải Date hợp lệ thì ném Error('Thời điểm không hợp lệ'). Không đổi mảng hay phần tử đầu vào.
